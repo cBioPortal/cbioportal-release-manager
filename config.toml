@@ -39,8 +39,8 @@ platforms = ["linux/amd64", "linux/arm64"]
 frontend_version_property = "frontend.version"
 
 [timeouts]
-# Maven Central publication is slow; these mirror the existing workflow's 30x60s.
-maven_attempts = 30
+# Maven Central publication is slow: v7.2.9's frontend took ~90 minutes to sync.
+maven_attempts = 120
 maven_interval_seconds = 60
 docker_attempts = 30
 docker_interval_seconds = 60

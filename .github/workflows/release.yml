@@ -94,7 +94,7 @@ jobs:
     name: 4 · frontend on Maven Central
     needs: [frontend_release]
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 135
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: ./.github/actions/setup
@@ -164,7 +164,7 @@ jobs:
     name: 7 · backend jar and image
     needs: [backend_release]
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: ./.github/actions/setup
