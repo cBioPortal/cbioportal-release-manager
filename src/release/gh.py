@@ -37,12 +37,23 @@ class GitHub:
             headers["Authorization"] = f"Bearer {self.token}"
         return headers
 
+    def _send(self, method: str, url: str, **kwargs) -> requests.Response:
+        """One HTTP call. A GET changes nothing, so a dropped connection is retried."""
+        for attempt in range(3):
+            try:
+                return self.session.request(
+                    method, url, headers=self._headers(), timeout=30, **kwargs
+                )
+            except (requests.ConnectionError, requests.Timeout):
+                if method != "GET" or attempt == 2:
+                    raise
+                logger.warning("GET %s: connection failed; retrying", url)
+                time.sleep(2**attempt)
+
     def request(self, method: str, path: str, **kwargs):
         url = path if path.startswith("http") else f"{API}{path}"
         for attempt in range(3):
-            response = self.session.request(
-                method, url, headers=self._headers(), timeout=30, **kwargs
-            )
+            response = self._send(method, url, **kwargs)
             # 403 with a rate-limit reset is worth waiting out; other 4xx are not.
             if response.status_code == 403 and "rate limit" in response.text.lower():
                 reset = int(response.headers.get("X-RateLimit-Reset", 0))
@@ -89,8 +100,7 @@ class GitHub:
         """Yield items across pages. `key` names the list field for envelope responses."""
         url = f"{path}{'&' if '?' in path else '?'}per_page=100"
         while url:
-            response = self.session.request("GET", url if url.startswith("http") else f"{API}{url}",
-                                            headers=self._headers(), timeout=30)
+            response = self._send("GET", url if url.startswith("http") else f"{API}{url}")
             if not response.ok:
                 raise GitHubError(f"GET {url} -> {response.status_code}: {response.text[:400]}")
             payload = response.json()
